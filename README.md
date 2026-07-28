@@ -1,20 +1,20 @@
-# Placement-Portal
-The Campus Placement Portal is a web-based platform designed to streamline the placement process for students and recruiters. It helps manage job opportunities, applications, and communication efficiently.  This project aims to simplify campus recruitment by providing an easy-to-use interface for both students and companies.
+<div align="center">
+<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
+</div>
 
-# Features
-👨‍🎓 Student registration & profile management
-🏢 Company job postings
-📄 Application tracking system
-🔍 Job search & filtering
-📊 Dashboard for managing placements
+# Run and deploy your AI Studio app
 
-Live Website
+This contains everything you need to run your app locally.
 
-Visit the live site here:
-👉 https://warm-entremet-30f46b.netlify.app
+View your app in AI Studio: https://ai.studio/apps/96cbca7e-cf63-43ae-8ebe-2e2740e62be9
 
-Contact & Collaboration
+## Run Locally
 
-If any user, college, or company is interested in using or purchasing this project, I can customize and add more features based on your requirements.
+**Prerequisites:**  Node.js
 
-📩 Feel free to contact me for collaboration or project inquiries.
+
+1. Install dependencies:
+   `npm install`
+2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+3. Run the app:
+   `npm run dev`

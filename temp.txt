@@ -1,0 +1,24 @@
+  useEffect(() => {
+    const unsubscribe = onSnapshot(collection(db, "users"), (snapshot) => {
+      const usersList = snapshot.docs.map(doc => ({ id: doc.id, ...(doc.data() as any) }));
+      const students = usersList
+        .filter(u => u.role === "student")
+        .map((u, i) => ({
+          id: `S${(i + 1).toString().padStart(3, '0')}`,
+          name: u.name || "Student",
+          email: u.email,
+          dept: u.profile?.department || "Unknown",
+          batch: u.profile?.graduationYear ? `Class of ${u.profile.graduationYear}` : "Class of 2024",
+          cgpa: u.profile?.cgpa || 0,
+          skills: u.profile?.skills || [],
+          status: "Unplaced",
+          initial: (u.name || "S").substring(0, 2).toUpperCase()
+        }));
+      setStudentsData(students);
+      setLoading(false);
+    }, (err) => {
+      console.error("Error fetching students:", err);
+      setLoading(false);
+    });
+
+    return () => unsubscribe();

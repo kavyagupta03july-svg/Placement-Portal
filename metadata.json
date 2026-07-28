@@ -1,0 +1,6 @@
+{
+  "name": "Placement Portal",
+  "description": "An Internship & Placement Management Portal for students, recruiters, and admins.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

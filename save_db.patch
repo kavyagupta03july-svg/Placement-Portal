@@ -1,0 +1,92 @@
+--- server.ts
++++ server.ts
+@@ -2,6 +2,7 @@
+ import path from "path";
+ import { createServer as createViteServer } from "vite";
+ import jwt from "jsonwebtoken";
++import fs from "fs";
+ import bcrypt from "bcryptjs";
+ import nodemailer from "nodemailer";
+ 
+@@ -37,7 +38,8 @@
+ }
+ 
+ // Mock Database (Simulating MongoDB)
+-const db = {
++const DB_FILE = path.join(process.cwd(), 'db.json');
++let db = {
+   users: [] as any[], // { id, name, email, password, role, profile }
+   jobs: [] as any[], // { id, companyId, title, description, skills, cgpa, status, companyName }
+   applications: [] as any[], // { id, jobId, studentId, status, date }
+@@ -45,6 +47,10 @@
+ };
+ 
+ // Seed some initial data
++if (fs.existsSync(DB_FILE)) {
++  db = JSON.parse(fs.readFileSync(DB_FILE, 'utf-8'));
++} else {
+ const demoPassword = bcrypt.hashSync("password123", 10);
+ db.interviews.push(
+   {
+@@ -107,6 +113,13 @@
+   { id: "j24", companyId: "u2", companyName: "HealthPlus", title: "Bioinformatics Data Scientist", description: "Analyzing genomic data.", skills: ["R", "Python", "Biology"], cgpa: 9.0, status: "open", date: new Date().toISOString() },
+   { id: "j25", companyId: "u2", companyName: "EduTech", title: "Instructional Designer", description: "Creating e-learning content.", skills: ["Design", "Storyline", "Canvas"], cgpa: 7.0, status: "open", date: new Date().toISOString() }
+ );
++  fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
++}
++
++function saveDb() {
++  fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
++}
++
+ 
+ async function startServer() {
+   const app = express();
+@@ -124,6 +137,7 @@
+     const hashedPassword = await bcrypt.hash(password, 10);
+     const user = { id: `u${Date.now()}`, name, email, password: hashedPassword, role, profile: {} };
+     db.users.push(user);
++    saveDb();
+     res.json({ message: "Registration successful" });
+   });
+ 
+@@ -165,6 +179,7 @@
+       const user = { id: `u${Date.now()}`, name, email, password: hashedPassword, role: "student", profile: {} };
+       db.users.push(user);
+       isNewUser = true;
++      saveDb();
+     }
+ 
+     // Generate OTP
+@@ -211,6 +226,7 @@
+     // In a real app, update user's profile in the DB
+     const index = db.users.findIndex(u => u.id === req.user.id);
+     if (index !== -1) {
+       db.users[index].profile = { ...db.users[index].profile, ...profileData };
++      saveDb();
+     }
+     res.json({ message: "Profile updated successfully" });
+   });
+@@ -246,6 +262,7 @@
+     if (req.user.role !== "recruiter" && req.user.role !== "tpo") return res.status(403).json({ error: "Forbidden" });
+     const job = { ...req.body, id: `j${Date.now()}`, companyId: req.user.id, date: new Date().toISOString() };
+     db.jobs.push(job);
++    saveDb();
+     res.json(job);
+   });
+ 
+@@ -256,6 +273,7 @@
+     const index = db.jobs.findIndex((j) => j.id === jobId);
+     if (index === -1) return res.status(404).json({ error: "Not found" });
+     db.jobs.splice(index, 1);
++    saveDb();
+     res.json({ message: "Job deleted successfully" });
+   });
+ 
+@@ -269,6 +287,7 @@
+     }
+     const application = { id: `a${Date.now()}`, jobId, studentId: req.user.id, status: "pending", date: new Date().toISOString() };
+     db.applications.push(application);
++    saveDb();
+     res.json(application);
+   });
