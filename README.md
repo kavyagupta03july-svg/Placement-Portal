@@ -1,3 +1,7 @@
+
+<img width="1366" height="608" alt="image" src="https://github.com/user-attachments/assets/7741be6f-55cd-4d6e-ae90-79e1607e620f" />
+
+
 # Campus Placement Portal
 Student Module
 Student registration and login
